@@ -20,6 +20,17 @@ public class SocialGraph {
         return true;
     }
 
+    void removeUser(String name) {
+        for (String f : friends.get(name)) {
+            friends.get(f).remove(name);   // remove name from every friend's list
+        }
+        for (HashSet<String> set : follows.values()) {
+            set.remove(name);              // remove name from every follow list
+        }
+        friends.remove(name);
+        follows.remove(name);
+    }
+
     void addFriend(String a, String b) {
         friends.get(a).add(b);
         friends.get(b).add(a);
