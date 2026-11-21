@@ -19,4 +19,18 @@ public class SocialGraph {
         follows.put(name, new HashSet<>());
         return true;
     }
+
+    void addFriend(String a, String b) {
+        friends.get(a).add(b);
+        friends.get(b).add(a);
+    }
+
+    void removeFriend(String a, String b) {
+        friends.get(a).remove(b);
+        friends.get(b).remove(a);
+    }
+
+    void follow(String a, String b) {
+        follows.get(a).add(b);
+    }
 }
