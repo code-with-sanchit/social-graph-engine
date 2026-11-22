@@ -27,4 +27,29 @@ public class NetworkAlgorithms {
         }
         return dist;   // people we cannot reach are simply not in this map
     }
+
+    // 3. DEGREES OF SEPARATION: BFS that remembers who we came from
+    static List<String> shortestPath(SocialGraph g, String start, String end) {
+        HashMap<String, String> parent = new HashMap<>();
+        Queue<String> queue = new LinkedList<>();
+        parent.put(start, null);
+        queue.add(start);
+        while (!queue.isEmpty()) {
+            String cur = queue.remove();
+            if (cur.equals(end)) break;
+            for (String f : g.friends.get(cur)) {
+                if (!parent.containsKey(f)) {
+                    parent.put(f, cur);
+                    queue.add(f);
+                }
+            }
+        }
+        if (!parent.containsKey(end)) return null;   // no connection at all
+
+        LinkedList<String> path = new LinkedList<>();
+        for (String p = end; p != null; p = parent.get(p)) {
+            path.addFirst(p);                        // walk backwards from end to start
+        }
+        return path;   // degrees of separation = path.size() - 1
+    }
 }
