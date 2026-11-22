@@ -9,4 +9,22 @@ public class NetworkAlgorithms {
         result.retainAll(g.friends.get(b));   // keep only what is in both sets
         return result;
     }
+
+    // 2. BFS DISTANCES: how far is everyone from "start"?
+    static HashMap<String, Integer> distances(SocialGraph g, String start) {
+        HashMap<String, Integer> dist = new HashMap<>();
+        Queue<String> queue = new LinkedList<>();
+        dist.put(start, 0);
+        queue.add(start);
+        while (!queue.isEmpty()) {
+            String cur = queue.remove();
+            for (String f : g.friends.get(cur)) {
+                if (!dist.containsKey(f)) {          // not visited yet
+                    dist.put(f, dist.get(cur) + 1);
+                    queue.add(f);
+                }
+            }
+        }
+        return dist;   // people we cannot reach are simply not in this map
+    }
 }
