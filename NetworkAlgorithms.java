@@ -94,4 +94,34 @@ public class NetworkAlgorithms {
         }
         return result;
     }
+
+    // 6. FRIEND GROUPS (connected components): run BFS from every unvisited person
+    static List<List<String>> friendGroups(SocialGraph g) {
+        HashSet<String> seen = new HashSet<>();
+        List<List<String>> groups = new ArrayList<>();
+        for (String p : new TreeSet<>(g.friends.keySet())) {
+            if (seen.contains(p)) continue;
+            List<String> group = new ArrayList<>(distances(g, p).keySet());
+            Collections.sort(group);
+            seen.addAll(group);
+            groups.add(group);
+        }
+        return groups;
+    }
+
+    // 7. SYMMETRIC PAIRS: (a follows b) and (b follows a) => they become friends
+    static List<String> acceptSymmetricPairs(SocialGraph g) {
+        List<String> pairs = new ArrayList<>();
+        for (String a : g.follows.keySet()) {
+            for (String b : g.follows.get(a)) {
+                // a < b makes sure each pair is counted only once
+                if (a.compareTo(b) < 0 && g.follows.get(b).contains(a)) {
+                    pairs.add(a + " <-> " + b);
+                    g.addFriend(a, b);
+                }
+            }
+        }
+        Collections.sort(pairs);
+        return pairs;
+    }
 }
