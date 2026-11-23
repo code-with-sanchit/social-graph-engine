@@ -76,4 +76,22 @@ public class NetworkAlgorithms {
         }
         return result;
     }
+
+    // 5. MOST CONNECTED USERS: top k using a Min-Heap of size k
+    static List<String> mostConnected(SocialGraph g, int k) {
+        PriorityQueue<String> heap = new PriorityQueue<>((x, y) -> {
+            int diff = g.friends.get(x).size() - g.friends.get(y).size();
+            return diff != 0 ? diff : y.compareTo(x);
+        });
+        for (String p : g.friends.keySet()) {
+            heap.add(p);
+            if (heap.size() > k) heap.poll();        // throw away the weakest
+        }
+        LinkedList<String> result = new LinkedList<>();
+        while (!heap.isEmpty()) {
+            String p = heap.poll();
+            result.addFirst(p + " (" + g.friends.get(p).size() + " friends)");
+        }
+        return result;
+    }
 }
