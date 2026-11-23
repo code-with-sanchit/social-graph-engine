@@ -52,4 +52,28 @@ public class NetworkAlgorithms {
         }
         return path;   // degrees of separation = path.size() - 1
     }
+
+    // 4. PEOPLE YOU MAY KNOW: BFS (distance 2) + HashSet (mutual count) + Heap (best first)
+    static List<String> suggestFriends(SocialGraph g, String user, int k) {
+        HashMap<String, Integer> dist = distances(g, user);
+        HashMap<String, Integer> score = new HashMap<>();
+        for (String p : dist.keySet()) {
+            if (dist.get(p) == 2) {                  // friend of a friend, not yet a friend
+                score.put(p, mutualFriends(g, user, p).size());
+            }
+        }
+        // Max-heap: person with the most mutual friends comes out first
+        PriorityQueue<String> heap = new PriorityQueue<>((x, y) -> {
+            int diff = score.get(y) - score.get(x);
+            return diff != 0 ? diff : x.compareTo(y);   // tie: alphabetical
+        });
+        heap.addAll(score.keySet());
+
+        List<String> result = new ArrayList<>();
+        while (!heap.isEmpty() && result.size() < k) {
+            String p = heap.poll();
+            result.add(p + " (" + score.get(p) + " mutual friends)");
+        }
+        return result;
+    }
 }
