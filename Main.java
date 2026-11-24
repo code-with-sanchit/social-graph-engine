@@ -36,4 +36,19 @@ public class Main {
             return 3;   // default if the input is not a number
         }
     }
+
+    static boolean checkUser(String name) {
+        if (g.hasUser(name)) return true;
+        System.out.println("User '" + name + "' does not exist.");
+        return false;
+    }
+
+    static boolean checkTwoUsers(String a, String b) {
+        if (!checkUser(a) || !checkUser(b)) return false;
+        if (a.equals(b)) {
+            System.out.println("Both names are the same.");
+            return false;
+        }
+        return true;
+    }
 }
