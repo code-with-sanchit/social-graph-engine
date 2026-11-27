@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Social Graph Engine | Professional Algorithmic Dashboard</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        slate: {
+                            850: '#151e2e',
+                            950: '#070b14'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="bg-[#0a0f1d] text-slate-100 flex flex-col min-h-screen">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-40 bg-slate-950/80 backdrop-blur-md border-b border-slate-800/80 px-6 py-3.5 flex items-center justify-between">
+        <div class="flex items-center gap-4">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 via-purple-600 to-pink-500 flex items-center justify-center shadow-lg shadow-indigo-600/20">
+                <span class="text-xl">🌐</span>
+            </div>
+            <div>
+                <div class="flex items-center gap-2">
+                    <h1 class="text-base font-bold tracking-tight text-white">Social Graph Engine</h1>
+                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-500/20 text-indigo-400 border border-indigo-500/30">PRO</span>
+                </div>
+                <div class="text-[11px] text-slate-400">In-Memory Graph Traversal, Community Detection & Recommendation System</div>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <nav class="hidden md:flex items-center p-1 rounded-xl bg-slate-900 border border-slate-800 text-xs font-semibold">
+            <button data-tab-target="tab-topology" class="px-3.5 py-1.5 rounded-lg text-white bg-indigo-600 transition flex items-center gap-1.5">
+                <span>🕸️</span> <span>Topology & Visualizer</span>
+            </button>
+            <button data-tab-target="tab-algorithms" class="px-3.5 py-1.5 rounded-lg text-slate-400 hover:text-slate-200 transition flex items-center gap-1.5">
+                <span>⚙️</span> <span>Algorithm Workbench</span>
+            </button>
+            <button data-tab-target="tab-social" class="px-3.5 py-1.5 rounded-lg text-slate-400 hover:text-slate-200 transition flex items-center gap-1.5">
+                <span>📱</span> <span>Live Example (IG & FB)</span>
+            </button>
+            <button data-tab-target="tab-mutations" class="px-3.5 py-1.5 rounded-lg text-slate-400 hover:text-slate-200 transition flex items-center gap-1.5">
+                <span>🛠️</span> <span>Graph Editor & Logs</span>
+            </button>
+        </nav>
+
+        <!-- Backend Status & Quick Actions -->
+        <div class="flex items-center gap-3">
+            <div id="backend-status-badge">
+                <!-- Dynamically rendered by engine.js -->
+            </div>
+            <button id="btn-resolve-symmetric" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 transition shadow-sm" title="Accept all symmetric follow pairs">
+                <span>⚡</span> <span>Resolve Pairs</span>
+            </button>
+            <button id="btn-reset-graph" class="p-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-slate-200 border border-slate-800 transition" title="Reset sample data">
+                <span>🔄</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Executive Metrics Strip -->
+    <div class="bg-slate-900/60 border-b border-slate-800/80 px-6 py-3">
+        <div class="max-w-7xl mx-auto grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4">
+            <div class="flex items-center gap-3">
+                <div class="p-2 rounded-lg bg-indigo-950/60 text-indigo-400 text-base border border-indigo-900/60">👥</div>
+                <div>
+                    <div class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">Total Users</div>
+                    <div id="stat-users-count" class="text-base font-bold text-white">--</div>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <div class="p-2 rounded-lg bg-emerald-950/60 text-emerald-400 text-base border border-emerald-900/60">🔗</div>
+                <div>
+                    <div class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">Friendships</div>
+                    <div id="stat-friendships-count" class="text-base font-bold text-white">--</div>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <div class="p-2 rounded-lg bg-amber-950/60 text-amber-400 text-base border border-amber-900/60">📊</div>
+                <div>
+                    <div class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">Graph Density</div>
+                    <div id="stat-density" class="text-base font-bold text-white">--</div>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <div class="p-2 rounded-lg bg-purple-950/60 text-purple-400 text-base border border-purple-900/60">🏛️</div>
+                <div>
+                    <div class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">Communities</div>
+                    <div id="stat-clusters-count" class="text-base font-bold text-white">--</div>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <div class="p-2 rounded-lg bg-pink-950/60 text-pink-400 text-base border border-pink-900/60">📨</div>
+                <div>
+                    <div class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">Follow Requests</div>
+                    <div id="stat-follows-count" class="text-base font-bold text-white">--</div>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <div class="p-2 rounded-lg bg-sky-950/60 text-sky-400 text-base border border-sky-900/60">👑</div>
+                <div>
+                    <div class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">Top Influencer</div>
+                    <div id="stat-top-influencer" class="text-xs font-bold text-white truncate w-28">--</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 flex flex-col p-6 max-w-7xl mx-auto w-full">
+
+        <!-- TAB 1: Network Topology & Visualizer -->
+        <div id="tab-topology" class="tab-pane flex-1 flex flex-col lg:flex-row gap-6">
+            <!-- Canvas Graph Card -->
+            <div class="flex-1 flex flex-col rounded-2xl glass-card overflow-hidden shadow-2xl relative min-h-[580px]">
+                <!-- Canvas Control Bar -->
+                <div class="absolute top-4 left-4 z-20 flex items-center gap-2">
+                    <div class="relative">
+                        <input id="input-search-node" type="text" placeholder="Search node (e.g. alice, mia)..."
+                               class="bg-slate-900/90 text-xs text-white placeholder-slate-500 rounded-xl pl-8 pr-3 py-2 border border-slate-700/80 focus:border-indigo-500 focus:outline-none w-56 shadow-lg backdrop-blur">
+                        <span class="absolute left-2.5 top-2.5 text-xs text-slate-400">🔍</span>
+                    </div>
+                </div>
+
+                <div class="absolute top-4 right-4 z-20 flex items-center gap-1.5 p-1 rounded-xl bg-slate-900/90 border border-slate-700/80 shadow-lg backdrop-blur">
+                    <button id="btn-zoom-in" class="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition" title="Zoom In">➕</button>
+                    <button id="btn-zoom-out" class="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition" title="Zoom Out">➖</button>
+                    <button id="btn-fit-screen" class="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition" title="Fit to Screen">🎯</button>
+                    <div class="w-px h-4 bg-slate-700 mx-1"></div>
+                    <button id="btn-toggle-physics" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-indigo-600 text-white transition" title="Toggle Physics">Physics</button>
+                    <button id="btn-toggle-follows" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-pink-600 text-white transition" title="Toggle Follow Edges">Follows</button>
+                </div>
+
+                <!-- Canvas Component -->
+                <div class="flex-1 relative w-full h-full bg-[#070b14]">
+                    <canvas id="graph-canvas" class="w-full h-full"></canvas>
+                </div>
+
+                <!-- Legend Footer -->
+                <div class="px-4 py-2.5 bg-slate-950/80 border-t border-slate-800/80 flex flex-wrap items-center justify-between text-xs text-slate-400">
+                    <div class="flex items-center gap-4">
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-indigo-500 inline-block"></span>
+                            <span>Cluster 1 (Main Community)</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>
+                            <span>Cluster 2 (Ken, Liam, Mia)</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-4 h-0.5 bg-slate-400 inline-block"></span>
+                            <span>Mutual Friendship (Undirected)</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-4 h-0.5 border-b border-dashed border-pink-500 inline-block"></span>
+                            <span>Follow Request (Directed)</span>
+                        </div>
+                    </div>
+                    <div class="text-[11px] text-slate-500">Drag to move • Scroll to zoom • Click node to inspect</div>
+                </div>
+            </div>
+
+            <!-- Side Drawer: User Inspector & Shortest Path Quick Run -->
+            <div class="w-full lg:w-96 flex flex-col gap-4">
+                <!-- User Inspector Drawer Card -->
+                <div id="user-inspector-drawer" class="rounded-2xl glass-card p-5 space-y-4 shadow-xl border border-slate-800">
+                    <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                        <span class="text-xs font-bold text-indigo-400 uppercase tracking-wider">Node Inspector</span>
+                        <button id="btn-close-inspector" class="text-slate-400 hover:text-white text-xs">✕</button>
+                    </div>
+
+                    <div class="flex items-center gap-3.5">
+                        <img id="insp-avatar" src="" class="w-14 h-14 rounded-full object-cover border-2 border-indigo-500 shadow-md" alt="Avatar">
+                        <div>
+                            <div id="insp-name" class="text-base font-bold text-white">Alice Johnson</div>
+                            <div id="insp-handle" class="text-xs text-indigo-400 font-mono">@alice</div>
+                            <div id="insp-role" class="text-[11px] text-slate-400">Product Designer</div>
+                        </div>
+                    </div>
+
+                    <div class="text-xs text-slate-300 leading-relaxed" id="insp-bio">
+                        Designing interfaces with craft & love.
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 text-center text-xs">
+                        <div class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800">
+                            <div id="insp-friends-count" class="text-base font-bold text-white">0</div>
+                            <div class="text-[10px] text-slate-400">Mutual Friends</div>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800">
+                            <div id="insp-follows-count" class="text-base font-bold text-white">0</div>
+                            <div class="text-[10px] text-slate-400">Follow Requests</div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="text-[11px] font-semibold text-slate-400 mb-1.5 uppercase tracking-wider">Direct Friends:</div>
+                        <div id="insp-friends-list" class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto pr-1"></div>
+                    </div>
+
+                    <div class="pt-2 border-t border-slate-800 flex flex-col gap-2">
+                        <button id="btn-insp-find-path" class="w-full py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition flex items-center justify-center gap-1.5">
+                            <span>🧭</span> <span>Find Shortest Path From Here</span>
+                        </button>
+                        <button id="btn-insp-reach" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold transition flex items-center justify-center gap-1.5">
+                            <span>📡</span> <span>View Network Reach</span>
+                        </button>
+                        <button id="btn-insp-remove-user" class="w-full py-1.5 rounded-xl bg-red-950/40 hover:bg-red-900/50 text-red-300 border border-red-900/50 text-xs font-semibold transition">
+                            Remove User from Network
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Quick Shortest Path Form on Topology Tab -->
+                <div class="rounded-2xl glass-card p-5 space-y-3.5 shadow-xl">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-sky-400 uppercase tracking-wider">Degrees of Separation (BFS)</span>
+                        <span class="text-[10px] text-slate-400 font-mono">O(V + E)</span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 text-xs">
+                        <div>
+                            <label class="text-[10px] text-slate-400 block mb-1">Source User</label>
+                            <select id="select-sp-from" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white text-xs"></select>
+                        </div>
+                        <div>
+                            <label class="text-[10px] text-slate-400 block mb-1">Target User</label>
+                            <select id="select-sp-to" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white text-xs"></select>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-2">
+                        <button id="btn-find-path" class="flex-1 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition shadow">
+                            Find Optimal Path
+                        </button>
+                        <button id="btn-clear-path" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition">
+                            Clear
+                        </button>
+                    </div>
+
+                    <div id="sp-result-container"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: Algorithms Workbench -->
+        <div id="tab-algorithms" class="tab-pane hidden space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+                <!-- Card 1: People You May Know (PYMK) -->
+                <div class="rounded-2xl glass-card p-5 space-y-4 shadow-xl border border-slate-800">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="text-lg">🤝</span>
+                            <h3 class="text-sm font-bold text-white">People You May Know</h3>
+                        </div>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-950 text-indigo-300 border border-indigo-800">Algorithm #4</span>
+                    </div>
+                    <p class="text-xs text-slate-400 leading-relaxed">
+                        Explores distance-2 connections via BFS, tallies mutual friends using <code class="text-indigo-400">HashSet</code>, and ranks candidates with a <code class="text-indigo-400">Max-Heap</code>.
+                    </p>
+
+                    <div class="flex items-center gap-3">
+                        <div class="flex-1">
+                            <label class="text-[10px] text-slate-400 block mb-1">Target User</label>
+                            <select id="select-pymk-user" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white text-xs"></select>
+                        </div>
+                        <div class="w-24">
+                            <label class="text-[10px] text-slate-400 block mb-1">Limit (K): <span id="pymk-k-value" class="text-white font-bold">5</span></label>
+                            <input id="slider-pymk-k" type="range" min="1" max="10" value="5" class="w-full accent-indigo-500">
+                        </div>
+                    </div>
+
+                    <div id="pymk-results-list" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
+                </div>
+
+                <!-- Card 2: Top-K Influencers Leaderboard -->
+                <div class="rounded-2xl glass-card p-5 space-y-4 shadow-xl border border-slate-800">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="text-lg">👑</span>
+                            <h3 class="text-sm font-bold text-white">Top-K Influencer Ranking</h3>
+                        </div>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-800">Algorithm #5</span>
+                    </div>
+                    <p class="text-xs text-slate-400 leading-relaxed">
+                        Maintains a bounded <code class="text-amber-400">Min-Heap</code> of size $K$ to isolate the most connected network nodes in <code class="text-amber-400 font-mono">O(N log K)</code> time.
+                    </p>
+
+                    <div>
+                        <div class="flex items-center justify-between text-xs mb-1">
+                            <span class="text-slate-400 text-[10px]">Leaderboard Capacity (K):</span>
+                            <span id="inf-k-value" class="text-amber-400 font-bold">5</span>
+                        </div>
+                        <input id="slider-inf-k" type="range" min="3" max="10" value="5" class="w-full accent-amber-500">
+                    </div>
+
+                    <div id="inf-results-list" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
+                </div>
+
+                <!-- Card 3: Friend Groups (Community Detection) -->
+                <div class="rounded-2xl glass-card p-5 space-y-4 shadow-xl border border-slate-800">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="text-lg">🏛️</span>
+                            <h3 class="text-sm font-bold text-white">Community Detection</h3>
+                        </div>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-800">Algorithm #6</span>
+                    </div>
+                    <p class="text-xs text-slate-400 leading-relaxed">
+                        Decomposes the global graph into isolated connected components using multi-source BFS with a visited tracking set.
+                    </p>
+
+                    <div id="comm-results-list" class="space-y-3 max-h-80 overflow-y-auto pr-1"></div>
+                </div>
+
+                <!-- Card 4: Radial Network Reach by Degree -->
+                <div class="rounded-2xl glass-card p-5 space-y-4 shadow-xl border border-slate-800 md:col-span-2">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="text-lg">📡</span>
+                            <h3 class="text-sm font-bold text-white">Radial Network Reach by Degree</h3>
+                        </div>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-sky-950 text-sky-300 border border-sky-800">Algorithm #2</span>
+                    </div>
+                    <p class="text-xs text-slate-400 leading-relaxed">
+                        Performs radial expansion from a selected root node up to maximum diameter, measuring connection density at each concentric degree layer.
+                    </p>
+
+                    <div class="w-64">
+                        <label class="text-[10px] text-slate-400 block mb-1">Center User Node</label>
+                        <select id="select-reach-user" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white text-xs"></select>
+                    </div>
+
+                    <div id="reach-results-container"></div>
+                </div>
+
+                <!-- Card 5: Symmetric Follow Resolver -->
+                <div class="rounded-2xl glass-card p-5 space-y-4 shadow-xl border border-slate-800">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="text-lg">⚡</span>
+                            <h3 class="text-sm font-bold text-white">Symmetric Follow Requests</h3>
+                        </div>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-pink-950 text-pink-300 border border-pink-800">Algorithm #7</span>
+                    </div>
+                    <p class="text-xs text-slate-400 leading-relaxed">
+                        Detects two-way mutual follow requests $(A \to B \land B \to A)$ and upgrades them to mutual friendships.
+                    </p>
+
+                    <div id="symmetric-pairs-list"></div>
+
+                    <button onclick="window.algorithmsUI.handleResolveSymmetric()"
+                            class="w-full py-2 rounded-xl bg-gradient-to-r from-pink-600 to-indigo-600 hover:from-pink-500 hover:to-indigo-500 text-white text-xs font-bold transition shadow-md">
+                        Accept All Symmetric Pairs
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: Live Social App (Instagram & Facebook Experience) -->
+        <div id="tab-social" class="tab-pane hidden space-y-6">
+            <!-- Social Switcher Header -->
+            <div class="p-4 rounded-2xl glass-card flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Select Social Experience:</div>
+                    <div class="flex items-center gap-2">
+                        <button id="btn-mode-instagram" class="px-4 py-2 rounded-lg text-xs font-bold transition flex items-center gap-2 bg-gradient-to-r from-purple-600 via-pink-600 to-amber-500 text-white shadow-md">
+                            <span>📷</span> <span>Instagram Experience</span>
+                        </button>
+                        <button id="btn-mode-facebook" class="px-4 py-2 rounded-lg text-xs font-bold transition flex items-center gap-2 bg-slate-800 text-slate-300 hover:bg-slate-700">
+                            <span>📘</span> <span>Facebook Experience</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <span class="text-xs text-slate-400">Browsing As:</span>
+                    <select id="select-social-active-user" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white font-semibold focus:border-indigo-500 focus:outline-none"></select>
+                </div>
+            </div>
+
+            <!-- INSTAGRAM VIEW -->
+            <div id="instagram-view-container" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Feed & Stories Column (2 cols) -->
+                <div class="lg:col-span-2 space-y-6">
+                    <!-- Stories Bar -->
+                    <div class="p-4 rounded-2xl glass-card overflow-x-auto">
+                        <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2.5">Friends Stories (Mutual Edges)</div>
+                        <div id="ig-stories-container" class="flex items-center gap-4"></div>
+                    </div>
+
+                    <!-- Instagram Posts Feed -->
+                    <div id="ig-feed-container"></div>
+                </div>
+
+                <!-- Instagram Right Sidebar (1 col) -->
+                <div class="space-y-6">
+                    <!-- My Profile Card -->
+                    <div id="ig-my-profile-card"></div>
+
+                    <!-- Suggested for You (PYMK Algorithm 4) -->
+                    <div class="p-5 rounded-2xl glass-card space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Suggested For You</span>
+                            <span class="text-[10px] text-indigo-400 font-mono">Algorithm #4 (PYMK)</span>
+                        </div>
+                        <div class="text-[11px] text-slate-400">Based on mutual connections and distance-2 graph traversal:</div>
+                        <div id="ig-suggested-list" class="divide-y divide-slate-800/60"></div>
+                    </div>
+
+                    <!-- Algorithm Bridge Explanation Card -->
+                    <div class="p-4 rounded-2xl bg-indigo-950/40 border border-indigo-900/60 space-y-2 text-xs">
+                        <div class="font-bold text-indigo-300 flex items-center gap-1.5">
+                            <span>💡</span> <span>How this connects to the Engine:</span>
+                        </div>
+                        <p class="text-slate-300 text-[11px] leading-relaxed">
+                            Every suggestion in this sidebar is generated live by <code class="text-indigo-400 font-mono">NetworkAlgorithms.suggestFriends()</code>. Clicking <strong>Follow</strong> creates a directed follow request. If symmetric, the engine automatically upgrades it to a mutual friendship!
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FACEBOOK VIEW -->
+            <div id="facebook-view-container" class="hidden grid grid-cols-1 lg:grid-cols-4 gap-6">
+                <!-- Left Column (Navigation & Groups) -->
+                <div class="space-y-4">
+                    <div id="fb-left-sidebar" class="p-4 rounded-2xl glass-card"></div>
+                </div>
+
+                <!-- Center Column (Composer, PYMK Cards & Feed) -->
+                <div class="lg:col-span-2 space-y-6">
+                    <!-- Facebook Composer -->
+                    <div class="p-4 rounded-2xl glass-card space-y-3">
+                        <div class="flex items-center gap-3">
+                            <span class="text-2xl">✍️</span>
+                            <input type="text" placeholder="What's on your mind?"
+                                   class="flex-1 bg-slate-900 border border-slate-700 rounded-full px-4 py-2 text-xs text-white focus:outline-none">
+                        </div>
+                    </div>
+
+                    <!-- Facebook PYMK Carousel -->
+                    <div class="p-5 rounded-2xl glass-card space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <span class="text-base text-blue-500">👥</span>
+                                <span class="text-xs font-bold text-white uppercase tracking-wider">People You May Know</span>
+                            </div>
+                            <span class="text-[10px] text-blue-400 font-mono">Algorithm #4</span>
+                        </div>
+                        <div id="fb-pymk-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                    </div>
+
+                    <!-- Facebook Feed -->
+                    <div id="fb-feed-container"></div>
+                </div>
+
+                <!-- Right Column (Requests & Path Finder) -->
+                <div class="space-y-4">
+                    <div id="fb-right-sidebar" class="p-4 rounded-2xl glass-card"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 4: Graph Editor & Logs -->
+        <div id="tab-mutations" class="tab-pane hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Graph Mutations Forms -->
+                <div class="space-y-4">
+                    <!-- Add User Form -->
+                    <div class="p-5 rounded-2xl glass-card space-y-3">
+                        <h3 class="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-1.5">
+                            <span>➕</span> <span>Add User (Vertex)</span>
+                        </h3>
+                        <form id="form-add-user" class="space-y-2">
+                            <input id="input-new-user" type="text" placeholder="User name (e.g. zoe)..."
+                                   class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white">
+                            <button type="submit" class="w-full py-2 bg-indigo-600 hover:bg-indigo-500 rounded-lg text-xs font-bold text-white transition">
+                                Create User
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Add Friendship Form -->
+                    <div class="p-5 rounded-2xl glass-card space-y-3">
+                        <h3 class="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-1.5">
+                            <span>🤝</span> <span>Add Mutual Friendship (Undirected Edge)</span>
+                        </h3>
+                        <form id="form-add-friend" class="space-y-2">
+                            <select id="select-friend-a" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white"></select>
+                            <select id="select-friend-b" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white"></select>
+                            <button type="submit" class="w-full py-2 bg-emerald-600 hover:bg-emerald-500 rounded-lg text-xs font-bold text-white transition">
+                                Connect Friends
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Follow Request Form -->
+                    <div class="p-5 rounded-2xl glass-card space-y-3">
+                        <h3 class="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-1.5">
+                            <span>📨</span> <span>Send Follow Request (Directed Edge)</span>
+                        </h3>
+                        <form id="form-follow" class="space-y-2">
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label class="text-[10px] text-slate-400 block mb-1">From</label>
+                                    <select id="select-follow-from" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white"></select>
+                                </div>
+                                <div>
+                                    <label class="text-[10px] text-slate-400 block mb-1">To</label>
+                                    <select id="select-follow-to" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white"></select>
+                                </div>
+                            </div>
+                            <button type="submit" class="w-full py-2 bg-pink-600 hover:bg-pink-500 rounded-lg text-xs font-bold text-white transition">
+                                Send Follow Request
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Live Engine Execution Log Stream (2 cols) -->
+                <div class="lg:col-span-2 rounded-2xl glass-card p-5 flex flex-col min-h-[500px]">
+                    <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                            <span class="text-xs font-bold text-white uppercase tracking-wider">Engine Execution & Algorithm Trace Stream</span>
+                        </div>
+                        <span class="text-[10px] text-slate-400 font-mono">Real-Time Trace</span>
+                    </div>
+
+                    <div id="activity-log-container" class="flex-1 overflow-y-auto mt-3 space-y-1"></div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-auto bg-slate-950/80 border-t border-slate-800/80 px-6 py-4 text-center text-xs text-slate-500">
+        Social Graph Engine &bull; Developed by Sanchit Goyal &bull; Built with Java SE 21 & Modern Web Technologies
+    </footer>
+
+    <!-- Scripts -->
+    <script src="js/mock-data.js"></script>
+    <script src="js/engine.js"></script>
+    <script src="js/graph-visualizer.js"></script>
+    <script src="js/algorithms-ui.js"></script>
+    <script src="js/social-demo.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            window.visualizer = new GraphVisualizer("graph-canvas");
+            window.algorithmsUI = new AlgorithmsUI();
+            window.socialDemo = new SocialDemo();
+        });
+    </script>
+</body>
+</html>
